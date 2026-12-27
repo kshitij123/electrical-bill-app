@@ -15,6 +15,22 @@ npm run build    # production build in dist/
 npm run proxy    # voice proxy (only needed for 🎙 voice billing), port 8787
 ```
 
+## Host it free on Render (frontend + proxy in one service)
+
+`server/proxy.mjs` serves the built SPA from `dist/` **and** the `/api/*` Sarvam endpoints, so a
+single Node web service hosts everything (`npm start`, honors `$PORT`). `render.yaml` is the
+Render Blueprint (free plan):
+
+1. Push this repo to GitHub (private is fine).
+2. [render.com](https://render.com) → sign up / log in with GitHub → **New → Blueprint** → select this repo.
+3. When prompted, set env var **`SARVAM_API_KEY`** = the value from your local `.env.local` (never commit it).
+4. Deploy. First request after ~15 min idle spins the free service up again (~1 min wake-up);
+   the bill/khata data itself lives in each browser's localStorage, as locally.
+
+Notes: without `SARVAM_API_KEY` the app still works — voice/LLM-chat fall back to offline typing —
+but the 🤖 AI chat agent's LLM replies need the key. Never put the key in frontend env vars
+(`VITE_*`); it belongs only in the server environment.
+
 ## Voice billing (Sarvam)
 
 Tap **🎙 Speak items**, say e.g. *"Ramesh ke liye Anchor ka switch do, tube light chaar add karo"*

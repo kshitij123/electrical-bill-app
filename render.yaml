@@ -6,10 +6,9 @@ services:
     name: electrical-bill-app
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build
+    # --include=dev: Render sets NODE_ENV=production, which would otherwise skip vite/typescript and break the build.
+    buildCommand: npm install --include=dev && npm run build
     startCommand: node server/proxy.mjs
     envVars:
-      - key: NODE_ENV
-        value: production
       - key: SARVAM_API_KEY
         sync: false

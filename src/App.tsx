@@ -836,7 +836,7 @@ function AppInner() {
                         · {new Date(b.savedAt || b.createdAt).toLocaleString('en-IN')}
                         {b.customerName ? <> {tr(lang, "· ग्राहक:")}<strong>{b.customerName}</strong></> : null}
                         {' '}{tr(lang, "· विक्रेता:")} {b.sellerName || DEFAULT_SELLER_NAME} · {b.lines.length} {tr(lang, "सामान ·")}{formatINR(amountPaise)}
-                        {linkedPakka ? <> · <em>{tr(lang, "खाते में पक्का")} {formatINR(billAmountPaise(linkedPakka, settings))}</em></> : null}
+                        {linkedPakka && (linkedPakka.customerId || linkedPakka.customerName?.trim() || linkedPakka.customerPhone?.trim()) ? <> · <em>{tr(lang, "खाते में पक्का")} {formatINR(billAmountPaise(linkedPakka, settings))}</em></> : null}
                         {' '}· <em>{b.status === 'printed' ? tr(lang, "प्रिंट किया") : tr(lang, "सेव किया")}</em>
                         {b.id && (remainingByBillId.get(b.id) ?? 0) > 0 ? <> · <strong className="due-red">{tr(lang, "बाकी")}{formatINR(remainingByBillId.get(b.id) as number)}</strong></> : null}
                         {isKaccha(b) && b.warehouseState === 'completed' && b.pakkaBillId ? tr(lang, " · पक्का तैयार ✓") : ''}

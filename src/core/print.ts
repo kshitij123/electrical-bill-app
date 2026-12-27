@@ -29,6 +29,8 @@ export interface Receipt {
   lines: ReceiptLine[];
   subtotalPaise: number;
   discountPaise: number;
+  /** Taxable value (after discount, before tax). Always: taxable + tax = total, in both inclusive and exclusive modes. */
+  taxablePaise: number;
   taxLabel: string;
   taxPaise: number;
   totalPaise: number;
@@ -68,6 +70,14 @@ const dateOf = (bill: Bill): string => new Date(bill.createdAt)
 /** Pure 80mm receipt model — shared by web print today and mobile BT printing later. */
 export function buildReceipt(bill: Bill, settings: Settings, lang: Lang = 'hi'): Receipt {
   const t = billTotals(bill, settings);
+  // Saved bills print/AS-SAVED from their snapshot (same totals khata uses), never
+  // recomputed with today's tax settings — a later settings change must not
+  // rewrite an issued bill. Drafts/legacy bills without snapshots compute live.
+  const totalPaise = typeof bill.totalPaise === 'number' && Number.isFinite(bill.totalPaise) ? Math.max(0, Math.round(bill.totalPaise)) : t.totalPaise;
+  const taxPaise = typeof bill.taxPaise === 'number' && Number.isFinite(bill.taxPaise) ? Math.max(0, Math.round(bill.taxPaise)) : t.taxPaise;
+  const taxablePaise = typeof bill.taxablePaise === 'number' && Number.isFinite(bill.taxablePaise)
+    ? Math.max(0, Math.round(bill.taxablePaise))
+    : Math.max(0, totalPaise - taxPaise);
   const lines: ReceiptLine[] = bill.lines.map((l) => ({
     label: `${l.brand} ${l.name}${l.model ? ` (${l.model})` : ''}`,
     detail: `${l.qty} ${l.unit} x ${formatAmount(l.ratePaise)}`,
@@ -86,10 +96,11 @@ export function buildReceipt(bill: Bill, settings: Settings, lang: Lang = 'hi'):
     lines,
     subtotalPaise: t.subtotalPaise,
     discountPaise: t.discountPaise,
+    taxablePaise,
     taxLabel: settings.taxPercent > 0 ? tr(lang, `कर ${settings.taxPercent}%${settings.taxInclusive ? ' (सहित)' : ''}`) : tr(lang, "कर"),
-    taxPaise: t.taxPaise,
-    totalPaise: t.totalPaise,
-    totalInWords: amountInWords(t.totalPaise),
+    taxPaise,
+    totalPaise,
+    totalInWords: amountInWords(totalPaise),
     footer: footerOf(settings, lang),
     variant: 'receipt',
     kindLabel: kind === 'kaccha' ? tr(lang, "कच्चा बिल") : tr(lang, "पक्का बिल"),
@@ -124,6 +135,7 @@ export function buildPickingSlip(bill: Bill, settings: Settings, lang: Lang = 'h
     })),
     subtotalPaise: 0,
     discountPaise: 0,
+    taxablePaise: 0,
     taxLabel: '',
     taxPaise: 0,
     totalPaise: 0,
@@ -151,6 +163,7 @@ export function buildPaymentReceipt(args: { amountPaise: number; method: string;
     ],
     subtotalPaise: args.amountPaise,
     discountPaise: 0,
+    taxablePaise: args.amountPaise,
     taxLabel: '',
     taxPaise: 0,
     totalPaise: args.amountPaise,

@@ -39,6 +39,8 @@ export default function ReceiptPreview({ receipt }: { receipt: Receipt }) {
           {receipt.discountPaise > 0 && (
             <div className="r-row"><span>{tr(lang, "छूट")}</span><span>−{formatAmount(receipt.discountPaise)}</span></div>
           )}
+          {/* कर-योग्य + कर = कुल योग (both tax modes) — makes the breakup add up on sight. */}
+          <div className="r-row"><span>{tr(lang, "कर-योग्य राशि")}</span><span>{formatAmount(receipt.taxablePaise)}</span></div>
           <div className="r-row"><span>{receipt.taxLabel}</span><span>{formatAmount(receipt.taxPaise)}</span></div>
           <div className="r-row r-total"><span>{tr(lang, "कुल योग")}</span><span>₹{formatAmount(receipt.totalPaise)}</span></div>
           <div className="r-words">{receipt.totalInWords} Rupees Only</div>

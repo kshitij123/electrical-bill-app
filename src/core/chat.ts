@@ -351,7 +351,7 @@ function answerAgentIntent(q: ChatQuery, data: ChatData, settings: Settings, now
     const rows = [...stock.values()].filter((s) => (q.intent === 'out_stock' ? s.tracked && s.qty <= 0 : s.tracked && s.qty > 0 && !sold.has(s.item.id)));
     return {
       ...base, qty: rows.reduce((s, r) => s + Math.max(0, r.qty), 0),
-      breakdown: rows.slice(0, 20).map((r) => ({ label: `${r.item.brand} ${r.item.name}`, qty: r.qty, amountPaise: r.item.pricePaise * Math.max(0, r.qty) })),
+      breakdown: rows.slice(0, 20).map((r) => ({ label: `${r.item.brand} ${r.item.name}`, qty: r.qty, amountPaise: (r.item.pricePaise ?? 0) * Math.max(0, r.qty) })),
       headline: q.intent === 'out_stock' ? tr(lang, `स्टॉक खत्म सामान: ${rows.length}`) : tr(lang, `कभी नहीं बिका लेकिन स्टॉक में पड़ा: ${rows.length} सामान`),
     };
   }

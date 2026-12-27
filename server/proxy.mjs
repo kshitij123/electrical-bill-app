@@ -121,7 +121,7 @@ export function searchInventory(items, query, limit = 5) {
     .filter((r) => r.s > 0)
     .sort((a, b) => b.s - a.s)
     .slice(0, limit)
-    .map(({ item }) => ({ id: item.id, name: item.name, brand: item.brand, model: item.model || '', category: item.category || '', pricePaise: item.pricePaise }));
+    .map(({ item }) => ({ id: item.id, name: item.name, brand: item.brand, model: item.model || '', category: item.category || '' }));
 }
 
 const TOOLS = [{
@@ -140,12 +140,13 @@ const SYSTEM = [
   'Segment the utterance into items by noun phrases. Each spoken word belongs to exactly ONE item: never reuse a word in two lines, and never split one noun phrase into two items. E.g. "Anchor baton holder for tube two pieces" is ONE item (the batten holder for tube) — "tube" inside that phrase is NOT a separate tubelight.',
   'A quantity spoken once applies to its item only. Never copy the same quantity onto a second line unless separate quantities were spoken for separate items.',
   'Spoken quantities may be Hindi/Hinglish words (ek=1, do=2, teen=3, chaar=4, paanch=5, chhah=6, saat=7, aath=8, nau=9, dus=10, aadha dozen=6) or English number words (one, two, pieces/pcs); default quantity is 1.',
-  'Only use item ids from tool results or the catalog. Never invent ids or prices.',
+  'Only use item ids from tool results or the catalog. Never invent ids.',
+  'PRICE COMES FROM SPEECH ONLY: inventory has no prices. When the shopkeeper speaks a per-piece price for an item ("230 per piece", "230 rupaye wala", "at 230 each", "145 per pc"), put ratePaise on that line as integer PAISE (230 rupees = 23000). The price words belong to that item\'s line. When no price is spoken for an item, omit ratePaise (or null) — never guess a price.',
   'Also extract the CUSTOMER (buyer) when the utterance names a person: "Ramesh ke liye do switch", "customer Suresh hai", "bill Suresh ke naam par banao", "customer ka naam hai Lakshman Garhwala" -> customerName "Ramesh"/"Suresh"/"Lakshman Garhwala". The customer clause is NOT an item: never create a line (not even unmatched) for the person\'s name, and never reuse those words in any line\'s spokenText.',
   'Phone numbers are spoken digit by digit, in English or Hinglish number words ("nine seven one seven one two double eight six eight"). Convert them to a plain digit string in customerPhone ("9717128868"; "double eight" = "88"). The spoken phone digits are NOT an item either: never create a line for them. Include customerPhone only when digits are actually spoken; otherwise null.',
   'Never invent a customer name or phone; use null when no person/number is present. Never treat the shop/seller name as the customer, and never return a sellerName field — the seller is fixed shop-side.',
   'The shopkeeper may be making the final (पक्का) bill against an earlier कच्चा bill: "EB1042 ka pakka bill banao, pankha do mila" -> referenceBillNumber "1042", and each quantity is the quantity actually FOUND (0 when nothing was found). The reference phrase is NOT an item: never create a line for the bill number / pakka-kaccha words. Include referenceBillNumber (digits only) only when a bill number is actually spoken; otherwise null.',
-  'After searching, reply with ONLY a JSON object: {"customerName":"..."|null,"customerPhone":"..."|null,"referenceBillNumber":"..."|null,"lines":[{"itemId":"...","quantity":2,"spokenText":"...","confidence":0.9}],"unmatched":[{"spokenText":"...","quantity":1}]}',
+  'After searching, reply with ONLY a JSON object: {"customerName":"..."|null,"customerPhone":"..."|null,"referenceBillNumber":"..."|null,"lines":[{"itemId":"...","quantity":2,"ratePaise":23000,"spokenText":"...","confidence":0.9}],"unmatched":[{"spokenText":"...","quantity":1,"ratePaise":23000}]}',
   'If a match is ambiguous, put the best candidate in lines with confidence below 0.6, or list it in unmatched.',
 ].join('\n');
 

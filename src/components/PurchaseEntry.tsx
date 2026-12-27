@@ -36,9 +36,10 @@ export default function PurchaseEntry({ suppliers, items, onSavePurchase, onSave
 
   const addLine = (item: Item) => {
     setLines((ls) => {
-      const idx = ls.findIndex((l) => l.itemId === item.id && l.ratePaise === item.pricePaise);
+      const rate = item.pricePaise ?? 0; // purchase rate is typed per line below; legacy inventory price is only a starting value
+      const idx = ls.findIndex((l) => l.itemId === item.id && l.ratePaise === rate);
       if (idx >= 0) return ls.map((l, i) => (i === idx ? { ...l, qty: l.qty + 1 } : l));
-      return [...ls, { itemId: item.id, name: item.name, brand: item.brand, model: item.model, category: item.category, unit: item.unit, ratePaise: item.pricePaise, qty: 1 }];
+      return [...ls, { itemId: item.id, name: item.name, brand: item.brand, model: item.model, category: item.category, unit: item.unit, ratePaise: rate, qty: 1 }];
     });
     setQuery('');
   };
@@ -91,7 +92,7 @@ export default function PurchaseEntry({ suppliers, items, onSavePurchase, onSave
         <ul className="inv-list">
           {results.map((item) => (
             <li key={item.id}>
-              <span><strong>{item.brand} {item.name}</strong> · {formatINR(item.pricePaise)}/{item.unit}</span>
+              <span><strong>{item.brand} {item.name}</strong> · /{item.unit}</span>
               <button type="button" onClick={() => addLine(item)}>{tr(lang, "जोड़ें +")}</button>
             </li>
           ))}

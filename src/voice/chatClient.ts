@@ -18,7 +18,7 @@ export async function parseChatViaProxy(transcript: string, customers: Customer[
         transcript,
         model,
         customers: customers.map((c) => ({ id: c.id, name: c.name, aliases: c.aliases })),
-        items: items.filter((i) => i.active).map((i) => ({ id: i.id, name: i.name, brand: i.brand, model: i.model, category: i.category, aliases: i.aliases, pricePaise: i.pricePaise, active: i.active })),
+        items: items.filter((i) => i.active).map((i) => ({ id: i.id, name: i.name, brand: i.brand, model: i.model, category: i.category, aliases: i.aliases, active: i.active })),
       }),
     });
   } catch (e) {

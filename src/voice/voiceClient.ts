@@ -43,7 +43,7 @@ export async function transcribeAudio(audio: Blob, mode: SttMode, keyterms: stri
 /** Send a transcript (+ inventory snapshot) to the proxy's tool-calling parse endpoint. */
 export async function parseTranscript(transcript: string, items: Item[], model: string): Promise<VoiceParseResult> {
   const snapshot = items.filter((i) => i.active).map((i) => ({
-    id: i.id, name: i.name, brand: i.brand, model: i.model, category: i.category, aliases: i.aliases, pricePaise: i.pricePaise, active: i.active,
+    id: i.id, name: i.name, brand: i.brand, model: i.model, category: i.category, aliases: i.aliases, active: i.active,
   }));
   const res = await fetch('/api/voice/parse', {
     method: 'POST',

@@ -264,7 +264,7 @@ function AppInner() {
    */
   const startPakkaBill = (
     ref: unknown,
-    foundOverrides: { itemId: string; qty: number }[] = [],
+    foundOverrides: { itemId: string; qty: number; ratePaise?: number }[] = [],
     extraLines: ConfirmedVoiceLine[] = [],
   ): boolean => {
     const n = parseBillReference(ref);
@@ -276,9 +276,9 @@ function AppInner() {
       if (!discardCurrentDraftIfAny(n)) return false;
       let draft = emptyBill(n, undefined, { sellerName: settings.sellerName, customerName: bill.customerName, customerPhone: bill.customerPhone }, 'pakka');
       draft = { ...draft, referenceBillNumber: String(n) };
-      for (const { item, qty } of extraLines) {
+      for (const { item, qty, ratePaise } of extraLines) {
         if (qty <= 0) continue;
-        draft = setQty(addItem(draft, item), draft.lines.length - 1, qty);
+        draft = setQty(addItem(draft, item, ratePaise), draft.lines.length - 1, qty);
       }
       setBill(draft);
       setView('bill');
@@ -312,11 +312,17 @@ function AppInner() {
     }
     if (!discardCurrentDraftIfAny(n)) return false;
     let draft = applyFoundQuantities(cloneForPakka(kaccha), foundOverrides);
+    // Spoken prices on कच्चा items update those lines' rates; unspoken lines keep the कच्चा snapshot rate.
+    for (const o of foundOverrides) {
+      if (!o.ratePaise || o.ratePaise <= 0) continue;
+      const idx = draft.lines.findIndex((l) => l.itemId === o.itemId);
+      if (idx >= 0) draft = setRate(draft, idx, o.ratePaise);
+    }
     const onKaccha = new Set(kaccha.lines.map((l) => l.itemId));
-    for (const { item, qty } of extraLines) {
+    for (const { item, qty, ratePaise } of extraLines) {
       if (onKaccha.has(item.id) || qty <= 0) continue; // known items already handled as found-overrides
-      const idx = draft.lines.findIndex((l) => l.itemId === item.id && l.ratePaise === item.pricePaise);
-      draft = idx >= 0 ? setQty(draft, idx, draft.lines[idx].qty + qty) : setQty(addItem(draft, item), draft.lines.length - 1, qty);
+      const idx = draft.lines.findIndex((l) => l.itemId === item.id && l.ratePaise === ratePaise);
+      draft = idx >= 0 ? setQty(draft, idx, draft.lines[idx].qty + qty) : setQty(addItem(draft, item, ratePaise), draft.lines.length - 1, qty);
     }
     setBill(draft);
     setView('bill');
@@ -539,7 +545,7 @@ function AppInner() {
     if (ref) {
       const kaccha = findSourceBillByNumber(history, ref);
       const onKaccha = new Set(kaccha?.lines.map((l) => l.itemId) ?? []);
-      const overrides = lines.filter(({ item }) => onKaccha.has(item.id)).map(({ item, qty }) => ({ itemId: item.id, qty }));
+      const overrides = lines.filter(({ item }) => onKaccha.has(item.id)).map(({ item, qty, ratePaise, rateSpoken }) => ({ itemId: item.id, qty, ratePaise: rateSpoken ? ratePaise : undefined }));
       const started = startPakkaBill(ref, overrides, lines.filter(({ item }) => !onKaccha.has(item.id)));
       if (started && (parties.customerName.trim() || parties.customerPhone.trim())) {
         setBill((b) => ({
@@ -555,10 +561,16 @@ function AppInner() {
       const onBill = new Set(bill.lines.map((l) => l.itemId));
       setBill((b) => {
         let next = applyFoundQuantities(b, lines.filter(({ item }) => onBill.has(item.id)).map(({ item, qty }) => ({ itemId: item.id, qty })));
-        for (const { item, qty } of lines) {
+        // Only a price actually spoken/edited here replaces the line's existing rate.
+        for (const { item, ratePaise, rateSpoken } of lines) {
+          if (!rateSpoken || !ratePaise) continue;
+          const idx = next.lines.findIndex((l) => l.itemId === item.id);
+          if (idx >= 0) next = setRate(next, idx, ratePaise);
+        }
+        for (const { item, qty, ratePaise } of lines) {
           if (onBill.has(item.id) || qty <= 0) continue;
-          const idx = next.lines.findIndex((l) => l.itemId === item.id && l.ratePaise === item.pricePaise);
-          next = idx >= 0 ? setQty(next, idx, next.lines[idx].qty + qty) : setQty(addItem(next, item), next.lines.length - 1, qty);
+          const idx = next.lines.findIndex((l) => l.itemId === item.id && l.ratePaise === ratePaise);
+          next = idx >= 0 ? setQty(next, idx, next.lines[idx].qty + qty) : setQty(addItem(next, item, ratePaise), next.lines.length - 1, qty);
         }
         return {
           ...next,
@@ -575,12 +587,12 @@ function AppInner() {
         customerName: parties.customerName.trim() ? parties.customerName.trim() : b.customerName,
         customerPhone: parties.customerPhone.trim() ? parties.customerPhone.trim() : b.customerPhone,
       };
-      for (const { item, qty } of lines) {
+      for (const { item, qty, ratePaise } of lines) {
         const q = Math.max(1, Math.floor(qty) || 1);
-        const idx = next.lines.findIndex((l) => l.itemId === item.id && l.ratePaise === item.pricePaise);
+        const idx = next.lines.findIndex((l) => l.itemId === item.id && l.ratePaise === ratePaise);
         if (idx >= 0) next = setQty(next, idx, next.lines[idx].qty + q);
         else {
-          next = addItem(next, item);
+          next = addItem(next, item, ratePaise);
           next = setQty(next, next.lines.length - 1, q);
         }
       }
@@ -702,7 +714,9 @@ function AppInner() {
                       <div className="item-info">
                         <strong>{item.brand} {item.name}</strong>
                         <span>{item.category}{item.model ? ` · ${item.model}` : ''}</span>
-                        <span className="price">{formatINR(item.pricePaise)} / {item.unit}</span>
+                        {typeof item.pricePaise === 'number' && item.pricePaise > 0
+                          ? <span className="price">{formatINR(item.pricePaise)} / {item.unit}</span>
+                          : <span className="price">{tr(lang, "दाम बोलकर/लिखकर लगाएँ")}</span>}
                       </div>
                       <button type="button" className="primary" onClick={() => setBill((b) => addItem(b, item))}>{tr(lang, "जोड़ें +")}</button>
                     </li>

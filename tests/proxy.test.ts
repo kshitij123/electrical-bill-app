@@ -34,9 +34,9 @@ describe('proxy searchInventory tool', () => {
     expect(searchInventory([null, { nope: 1 }], 'switch')).toEqual([]);
   });
 
-  it('returns compact rows (id/brand/name/model/category/pricePaise only)', () => {
+  it('returns compact rows (id/brand/name/model/category only — inventory carries no price)', () => {
     const [r] = searchInventory(rows, 'pankha');
-    expect(Object.keys(r).sort()).toEqual(['brand', 'category', 'id', 'model', 'name', 'pricePaise']);
+    expect(Object.keys(r).sort()).toEqual(['brand', 'category', 'id', 'model', 'name']);
     expect(r.id).toBe('fan');
   });
 

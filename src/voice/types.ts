@@ -6,10 +6,41 @@ export interface ProposedLine {
   /** Exact inventory id, or null when the model could not match confidently. */
   itemId: string | null;
   quantity: number;
+  /** Per-piece price in paise SPOKEN by the shopkeeper ("230 per piece"); absent when none was spoken. Never taken from inventory. */
+  ratePaise?: number;
   spokenText: string;
   confidence: number; // 0..1
   /** Candidate ids from a local search, for "did you mean?" picking. */
   candidates: string[];
+}
+
+/**
+ * Deterministic rescue for a spoken per-piece price: "230 per piece",
+ * "230 rupaye per pc", "at ₹145 each", "145/- per unit". A bare quantity
+ * number ("2 pc") never matches — a price cue word is required.
+ */
+export function extractSpokenRatePaise(text: string): number | undefined {
+  const patterns: RegExp[] = [
+    /(\d+(?:\.\d{1,2})?)\s*(?:rupaye|rupiya|rupees?|rs\.?|₹)?\s*(?:per|\/)\s*(?:piece|pieces|pc|pcs|unit|item|nag|नग)\b/i,
+    /(?:at|@)\s*(?:₹|rs\.?)?\s*(\d+(?:\.\d{1,2})?)\s*(?:each|per\s*(?:piece|pc|unit))?\b/i,
+    /(\d+(?:\.\d{1,2})?)\s*(?:each|\/-)\b/i,
+  ];
+  for (const re of patterns) {
+    const m = text.match(re);
+    if (m) {
+      const paise = Math.round(parseFloat(m[1]) * 100);
+      if (Number.isFinite(paise) && paise > 0 && paise <= 100_000_000) return paise;
+    }
+  }
+  return undefined;
+}
+
+/** Clean an untrusted LLM ratePaise (paise integer): sane range only, else undefined. */
+function cleanRatePaise(v: unknown): number | undefined {
+  const n = typeof v === 'number' ? v : typeof v === 'string' ? parseFloat(v) : NaN;
+  if (!Number.isFinite(n)) return undefined;
+  const paise = Math.round(n);
+  return paise > 0 && paise <= 100_000_000 ? paise : undefined;
 }
 
 export interface VoiceParseResult {
@@ -225,9 +256,12 @@ export function validateVoiceParse(transcript: string, raw: unknown, items: Item
     const spokenText = String(o.spokenText || '').trim();
     if (!spokenText) return null;
     const id = typeof o.itemId === 'string' && byId.has(o.itemId) && !forceUnmatched ? o.itemId : null;
+    // Spoken price: LLM's ratePaise first, else rescue from the line's own words.
+    const ratePaise = cleanRatePaise(o.ratePaise) ?? extractSpokenRatePaise(spokenText);
     return {
       itemId: id,
       quantity: clampQty(o.quantity),
+      ...(ratePaise !== undefined ? { ratePaise } : {}),
       spokenText,
       confidence: id ? clamp01(o.confidence) : Math.min(0.5, clamp01(o.confidence)),
       candidates: [],
@@ -272,6 +306,11 @@ export function validateVoiceParse(transcript: string, raw: unknown, items: Item
   // a line whose spoken words are a strict subset of another line's is a fragment — drop it.
   const toks = kept.map((l) => new Set(l.spokenText.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean)));
   const lines = kept.filter((_, i) => !toks.some((other, j) => j !== i && other.size > toks[i].size && [...toks[i]].every((t) => other.has(t))));
+  // Single-item utterance: the price words may sit outside the line's spokenText — rescue from the whole transcript.
+  if (lines.length === 1 && lines[0].ratePaise === undefined) {
+    const rescued = extractSpokenRatePaise(transcript);
+    if (rescued !== undefined) lines[0] = { ...lines[0], ratePaise: rescued };
+  }
   // Seller is never taken from speech (always राजस्थान इलेक्ट्रिकल्स by default) — only customer fields pass through.
   return {
     transcript,

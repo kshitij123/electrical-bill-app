@@ -32,8 +32,10 @@ function write(key: string, value: unknown): boolean {
 export function isValidItem(v: unknown): v is Item {
   if (!v || typeof v !== 'object') return false;
   const o = v as Record<string, unknown>;
+  // Price is optional now (spoken at billing time); when present it must be a sane number.
   return typeof o.id === 'string' && typeof o.name === 'string' && typeof o.brand === 'string'
-    && typeof o.category === 'string' && typeof o.pricePaise === 'number' && Number.isFinite(o.pricePaise);
+    && typeof o.category === 'string'
+    && (o.pricePaise === undefined || (typeof o.pricePaise === 'number' && Number.isFinite(o.pricePaise) && o.pricePaise >= 0));
 }
 
 const numOrUndef = (v: unknown): number | undefined =>
@@ -41,7 +43,7 @@ const numOrUndef = (v: unknown): number | undefined =>
 
 export function validateInventory(raw: unknown): Item[] {
   if (!Array.isArray(raw)) return [];
-  return raw.filter(isValidItem).map((i) => ({
+  return raw.filter(isValidItem).map(({ pricePaise: _legacyPrice, ...i }) => ({
     ...i, model: typeof i.model === 'string' ? i.model : '', aliases: Array.isArray(i.aliases) ? i.aliases.filter((a) => typeof a === 'string') : [],
     unit: typeof i.unit === 'string' ? i.unit : 'pc', active: i.active !== false,
     ...(numOrUndef((i as unknown as Record<string, unknown>).openingStockQty) !== undefined ? { openingStockQty: numOrUndef((i as unknown as Record<string, unknown>).openingStockQty) } : {}),

@@ -75,7 +75,7 @@ describe('VoiceConfirmPanel', () => {
     fireEvent.change(name, { target: { value: '  Ramesh Kumar ' } });
     fireEvent.click(screen.getByText(/1 सामान बिल में जोड़ें/));
     expect(onConfirm).toHaveBeenCalledWith(
-      [{ item: sw, qty: 2 }],
+      [{ item: sw, qty: 2, ratePaise: 14500, rateSpoken: false }],
       { customerName: 'Ramesh Kumar', customerPhone: '9812345678', referenceBillNumber: '' },
     );
     expect(onClose).toHaveBeenCalled();
@@ -103,7 +103,7 @@ describe('VoiceConfirmPanel', () => {
     expect(addBtn).toHaveProperty('disabled', true);
     fireEvent.click(screen.getByRole('button', { name: /Philips Tube Light 20W/ }));
     fireEvent.click(screen.getByText(/1 सामान बिल में जोड़ें/));
-    expect(onConfirm).toHaveBeenCalledWith([{ item: tl, qty: 2 }], { customerName: '', customerPhone: '', referenceBillNumber: '' });
+    expect(onConfirm).toHaveBeenCalledWith([{ item: tl, qty: 2, ratePaise: 31000, rateSpoken: false }], { customerName: '', customerPhone: '', referenceBillNumber: '' });
   });
 });
 
@@ -143,20 +143,22 @@ function stubStorage() {
 }
 
 describe('InventoryEditor', () => {
-  it('lists items, blocks saving without name/price, then saves a new item', () => {
+  it('lists items, blocks saving without a name (price is spoken at billing, not stored), then saves a new item', () => {
     const onChange = vi.fn();
     render(<InventoryEditor items={[sw]} onChange={onChange} onImportRaw={() => 0} />);
     expect(screen.getByText(/सामान सूची \(1 सामान\)/)).toBeTruthy();
+    expect(screen.queryByLabelText(/कीमत/)).toBeNull();
     fireEvent.click(screen.getByText('सामान सेव करें'));
-    expect(screen.getByText(/नाम और 0 से ज़्यादा कीमत ज़रूरी है/)).toBeTruthy();
+    expect(screen.getByText(/नाम ज़रूरी है/)).toBeTruthy();
     expect(onChange).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByLabelText(/नाम \*/), { target: { value: 'Fan' } });
-    fireEvent.change(screen.getByLabelText(/कीमत/), { target: { value: '1500' } });
     fireEvent.click(screen.getByText('सामान सेव करें'));
     expect(onChange).toHaveBeenCalledWith(expect.arrayContaining([
-      expect.objectContaining({ name: 'Fan', pricePaise: 150000, active: true }),
+      expect.objectContaining({ name: 'Fan', active: true }),
     ]));
+    const saved = (onChange.mock.calls.at(-1)?.[0] as Array<Record<string, unknown>>).find((i) => i.name === 'Fan');
+    expect(saved?.pricePaise).toBeUndefined();
   });
 
   it('deactivate/activate toggles the item', () => {

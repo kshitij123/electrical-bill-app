@@ -1,34 +1,470 @@
 [
-  {"id":"switch-anchor-roma-16a","name":"Switch 16A 1-Module 1-Way","brand":"Anchor Roma","category":"Switch","model":"16A 1-way","aliases":["switch","16a switch","board switch","yum switch"],"pricePaise":14500,"unit":"pc","active":true},
-  {"id":"switch-anchor-roma-6a","name":"Switch 6A 1-Module 1-Way","brand":"Anchor Roma","category":"Switch","model":"6A 1-way","aliases":["switch","6a switch","choti switch"],"pricePaise":9500,"unit":"pc","active":true},
-  {"id":"switch-legit-noir-16a","name":"Switch 16A 1-Module","brand":"Legrand Myrius","category":"Switch","model":"16A 1-way","aliases":["switch","16a switch","modular switch"],"pricePaise":16500,"unit":"pc","active":true},
-  {"id":"switch-havells-16a","name":"Switch 16A 1-Module","brand":"Havells Reo","category":"Switch","model":"16A 1-way","aliases":["switch","16a switch","havells switch"],"pricePaise":13500,"unit":"pc","active":true},
-  {"id":"socket-anchor-16a","name":"Socket 16A 5-Pin","brand":"Anchor Roma","category":"Socket","model":"16A 5-pin","aliases":["socket","plug point","board socket","16a socket"],"pricePaise":17500,"unit":"pc","active":true},
-  {"id":"socket-gm-6a","name":"Socket 6A 3-Pin","brand":"GM Modular","category":"Socket","model":"6A 3-pin","aliases":["socket","plug point","6a socket"],"pricePaise":12500,"unit":"pc","active":true},
-  {"id":"plate-anchor-8mod","name":"Plate 8-Module","brand":"Anchor Roma","category":"Socket","model":"8 module plate","aliases":["plate","board plate","switch plate"],"pricePaise":22000,"unit":"pc","active":true},
-  {"id":"tube-philips-20w-led","name":"LED Tube Light 20W 4ft","brand":"Philips","category":"Tubelight","model":"20W 4ft","aliases":["tubelight","tube light","tl","led tube","badi tubelight"],"pricePaise":31000,"unit":"pc","active":true},
-  {"id":"tube-syska-18w-led","name":"LED Tube Light 18W 4ft","brand":"Syska","category":"Tubelight","model":"18W 4ft","aliases":["tubelight","tube light","tl","led tube"],"pricePaise":26500,"unit":"pc","active":true},
-  {"id":"tube-havells-10w-led","name":"LED Tube Light 10W 2ft","brand":"Havells","category":"Tubelight","model":"10W 2ft","aliases":["tubelight","tube light","tl","choti tubelight","2ft tube"],"pricePaise":19500,"unit":"pc","active":true},
-  {"id":"tube-batten-holder","name":"Batten Holder for Tube","brand":"Anchor","category":"Tubelight","model":"4ft batten","aliases":["batten","tube holder","tubelight holder"],"pricePaise":8500,"unit":"pc","active":true},
-  {"id":"fan-crompton-1200","name":"Ceiling Fan 1200mm","brand":"Crompton","category":"Fan","model":"1200mm / 48in","aliases":["fan","ceiling fan","pankha","bada fan"],"pricePaise":185000,"unit":"pc","active":true},
-  {"id":"fan-havells-1200","name":"Ceiling Fan 1200mm","brand":"Havells","category":"Fan","model":"1200mm / 48in","aliases":["fan","ceiling fan","pankha"],"pricePaise":179900,"unit":"pc","active":true},
-  {"id":"fan-ushas-900-wall","name":"Wall Fan 900mm","brand":"Usha","category":"Fan","model":"900mm wall","aliases":["fan","wall fan","deewar wala fan"],"pricePaise":165000,"unit":"pc","active":true},
-  {"id":"fan-crompton-table-400","name":"Table Fan 400mm","brand":"Crompton","category":"Fan","model":"400mm table","aliases":["fan","table fan","mez wala fan"],"pricePaise":145000,"unit":"pc","active":true},
-  {"id":"bulb-philips-9w-led","name":"LED Bulb 9W B22","brand":"Philips","category":"Bulb/LED","model":"9W B22","aliases":["bulb","led bulb","b22 bulb","gola bulb"],"pricePaise":9900,"unit":"pc","active":true},
-  {"id":"bulb-syska-12w-led","name":"LED Bulb 12W B22","brand":"Syska","category":"Bulb/LED","model":"12W B22","aliases":["bulb","led bulb","b22 bulb"],"pricePaise":11500,"unit":"pc","active":true},
-  {"id":"bulb-wipro-7w-led","name":"LED Bulb 7W B22","brand":"Wipro","category":"Bulb/LED","model":"7W B22","aliases":["bulb","led bulb","b22 bulb","chota bulb"],"pricePaise":8500,"unit":"pc","active":true},
-  {"id":"panel-havells-6w-round","name":"LED Panel Light 6W Round","brand":"Havells","category":"Bulb/LED","model":"6W round","aliases":["panel light","panel","false ceiling light","gol panel"],"pricePaise":21000,"unit":"pc","active":true},
-  {"id":"wire-polycab-1sq-90m","name":"Wire 1 Sqmm 90m Coil","brand":"Polycab","category":"Wire","model":"1.0 sqmm 90m","aliases":["wire","taar","1 sqmm wire","copper wire"],"pricePaise":185000,"unit":"coil","active":true},
-  {"id":"wire-finolex-1p5sq-90m","name":"Wire 1.5 Sqmm 90m Coil","brand":"Finolex","category":"Wire","model":"1.5 sqmm 90m","aliases":["wire","taar","1.5 sqmm wire","copper wire"],"pricePaise":265000,"unit":"coil","active":true},
-  {"id":"wire-polycab-2p5sq-90m","name":"Wire 2.5 Sqmm 90m Coil","brand":"Polycab","category":"Wire","model":"2.5 sqmm 90m","aliases":["wire","taar","2.5 sqmm wire","copper wire","gehra wire"],"pricePaise":399900,"unit":"coil","active":true},
-  {"id":"wire-rr-4sq-90m","name":"Wire 4 Sqmm 90m Coil","brand":"RR Kabel","category":"Wire","model":"4.0 sqmm 90m","aliases":["wire","taar","4 sqmm wire","main wire"],"pricePaise":549900,"unit":"coil","active":true},
-  {"id":"mcb-havells-16a-sp","name":"MCB 16A Single Pole","brand":"Havells","category":"MCB/Fuse","model":"16A SP","aliases":["mcb","cutout","16a mcb","miniature circuit breaker"],"pricePaise":18500,"unit":"pc","active":true},
-  {"id":"mcb-legit-32a-dp","name":"MCB 32A Double Pole","brand":"Legrand","category":"MCB/Fuse","model":"32A DP","aliases":["mcb","32a mcb","double pole mcb","main mcb"],"pricePaise":42000,"unit":"pc","active":true},
-  {"id":"fuse-unit-16a","name":"Fuse Unit 16A with Wire","brand":"Anchor","category":"MCB/Fuse","model":"16A fuse","aliases":["fuse","fuse unit","puraani cutout"],"pricePaise":6500,"unit":"pc","active":true},
-  {"id":"db-box-8way","name":"DB Box 8-Way Double Door","brand":"Havells","category":"MCB/Fuse","model":"8-way DB","aliases":["db box","distribution box","mcb box"],"pricePaise":125000,"unit":"pc","active":true},
-  {"id":"bell-anchor-230v","name":"Electric Bell 230V","brand":"Anchor","category":"Switch","model":"230V bell","aliases":["bell","ghanti","door bell"],"pricePaise":21000,"unit":"pc","active":true},
-  {"id":"regulator-anchor-fan","name":"Fan Regulator 5-Step","brand":"Anchor Roma","category":"Switch","model":"5-step regulator","aliases":["regulator","fan regulator","dimmer"],"pricePaise":13500,"unit":"pc","active":true},
-  {"id":"holder-b22-brass","name":"Bulb Holder B22 Brass","brand":"GM Modular","category":"Bulb/LED","model":"B22 brass","aliases":["holder","bulb holder","lamp holder"],"pricePaise":4500,"unit":"pc","active":true},
-  {"id":"tape-supreme-insulation","name":"Insulation Tape","brand":"Supreme","category":"Wire","model":"standard roll","aliases":["tape","insulation tape","bijli tape","kala tape"],"pricePaise":1800,"unit":"pc","active":true},
-  {"id":"screwdriver-kit-6pc","name":"Screwdriver Set 6-Piece","brand":"Taparia","category":"Tools","model":"6 pc set","aliases":["screwdriver","pachkas","tool kit","patchkas set"],"pricePaise":32000,"unit":"set","active":true}
+  {
+    "id": "switch-anchor-roma-16a",
+    "name": "Switch 16A 1-Module 1-Way",
+    "brand": "Anchor Roma",
+    "category": "Switch",
+    "model": "16A 1-way",
+    "aliases": [
+      "switch",
+      "16a switch",
+      "board switch",
+      "yum switch"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "switch-anchor-roma-6a",
+    "name": "Switch 6A 1-Module 1-Way",
+    "brand": "Anchor Roma",
+    "category": "Switch",
+    "model": "6A 1-way",
+    "aliases": [
+      "switch",
+      "6a switch",
+      "choti switch"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "switch-legit-noir-16a",
+    "name": "Switch 16A 1-Module",
+    "brand": "Legrand Myrius",
+    "category": "Switch",
+    "model": "16A 1-way",
+    "aliases": [
+      "switch",
+      "16a switch",
+      "modular switch"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "switch-havells-16a",
+    "name": "Switch 16A 1-Module",
+    "brand": "Havells Reo",
+    "category": "Switch",
+    "model": "16A 1-way",
+    "aliases": [
+      "switch",
+      "16a switch",
+      "havells switch"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "socket-anchor-16a",
+    "name": "Socket 16A 5-Pin",
+    "brand": "Anchor Roma",
+    "category": "Socket",
+    "model": "16A 5-pin",
+    "aliases": [
+      "socket",
+      "plug point",
+      "board socket",
+      "16a socket"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "socket-gm-6a",
+    "name": "Socket 6A 3-Pin",
+    "brand": "GM Modular",
+    "category": "Socket",
+    "model": "6A 3-pin",
+    "aliases": [
+      "socket",
+      "plug point",
+      "6a socket"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "plate-anchor-8mod",
+    "name": "Plate 8-Module",
+    "brand": "Anchor Roma",
+    "category": "Socket",
+    "model": "8 module plate",
+    "aliases": [
+      "plate",
+      "board plate",
+      "switch plate"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "tube-philips-20w-led",
+    "name": "LED Tube Light 20W 4ft",
+    "brand": "Philips",
+    "category": "Tubelight",
+    "model": "20W 4ft",
+    "aliases": [
+      "tubelight",
+      "tube light",
+      "tl",
+      "led tube",
+      "badi tubelight"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "tube-syska-18w-led",
+    "name": "LED Tube Light 18W 4ft",
+    "brand": "Syska",
+    "category": "Tubelight",
+    "model": "18W 4ft",
+    "aliases": [
+      "tubelight",
+      "tube light",
+      "tl",
+      "led tube"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "tube-havells-10w-led",
+    "name": "LED Tube Light 10W 2ft",
+    "brand": "Havells",
+    "category": "Tubelight",
+    "model": "10W 2ft",
+    "aliases": [
+      "tubelight",
+      "tube light",
+      "tl",
+      "choti tubelight",
+      "2ft tube"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "tube-batten-holder",
+    "name": "Batten Holder for Tube",
+    "brand": "Anchor",
+    "category": "Tubelight",
+    "model": "4ft batten",
+    "aliases": [
+      "batten",
+      "tube holder",
+      "tubelight holder"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "fan-crompton-1200",
+    "name": "Ceiling Fan 1200mm",
+    "brand": "Crompton",
+    "category": "Fan",
+    "model": "1200mm / 48in",
+    "aliases": [
+      "fan",
+      "ceiling fan",
+      "pankha",
+      "bada fan"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "fan-havells-1200",
+    "name": "Ceiling Fan 1200mm",
+    "brand": "Havells",
+    "category": "Fan",
+    "model": "1200mm / 48in",
+    "aliases": [
+      "fan",
+      "ceiling fan",
+      "pankha"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "fan-ushas-900-wall",
+    "name": "Wall Fan 900mm",
+    "brand": "Usha",
+    "category": "Fan",
+    "model": "900mm wall",
+    "aliases": [
+      "fan",
+      "wall fan",
+      "deewar wala fan"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "fan-crompton-table-400",
+    "name": "Table Fan 400mm",
+    "brand": "Crompton",
+    "category": "Fan",
+    "model": "400mm table",
+    "aliases": [
+      "fan",
+      "table fan",
+      "mez wala fan"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "bulb-philips-9w-led",
+    "name": "LED Bulb 9W B22",
+    "brand": "Philips",
+    "category": "Bulb/LED",
+    "model": "9W B22",
+    "aliases": [
+      "bulb",
+      "led bulb",
+      "b22 bulb",
+      "gola bulb"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "bulb-syska-12w-led",
+    "name": "LED Bulb 12W B22",
+    "brand": "Syska",
+    "category": "Bulb/LED",
+    "model": "12W B22",
+    "aliases": [
+      "bulb",
+      "led bulb",
+      "b22 bulb"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "bulb-wipro-7w-led",
+    "name": "LED Bulb 7W B22",
+    "brand": "Wipro",
+    "category": "Bulb/LED",
+    "model": "7W B22",
+    "aliases": [
+      "bulb",
+      "led bulb",
+      "b22 bulb",
+      "chota bulb"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "panel-havells-6w-round",
+    "name": "LED Panel Light 6W Round",
+    "brand": "Havells",
+    "category": "Bulb/LED",
+    "model": "6W round",
+    "aliases": [
+      "panel light",
+      "panel",
+      "false ceiling light",
+      "gol panel"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "wire-polycab-1sq-90m",
+    "name": "Wire 1 Sqmm 90m Coil",
+    "brand": "Polycab",
+    "category": "Wire",
+    "model": "1.0 sqmm 90m",
+    "aliases": [
+      "wire",
+      "taar",
+      "1 sqmm wire",
+      "copper wire"
+    ],
+    "unit": "coil",
+    "active": true
+  },
+  {
+    "id": "wire-finolex-1p5sq-90m",
+    "name": "Wire 1.5 Sqmm 90m Coil",
+    "brand": "Finolex",
+    "category": "Wire",
+    "model": "1.5 sqmm 90m",
+    "aliases": [
+      "wire",
+      "taar",
+      "1.5 sqmm wire",
+      "copper wire"
+    ],
+    "unit": "coil",
+    "active": true
+  },
+  {
+    "id": "wire-polycab-2p5sq-90m",
+    "name": "Wire 2.5 Sqmm 90m Coil",
+    "brand": "Polycab",
+    "category": "Wire",
+    "model": "2.5 sqmm 90m",
+    "aliases": [
+      "wire",
+      "taar",
+      "2.5 sqmm wire",
+      "copper wire",
+      "gehra wire"
+    ],
+    "unit": "coil",
+    "active": true
+  },
+  {
+    "id": "wire-rr-4sq-90m",
+    "name": "Wire 4 Sqmm 90m Coil",
+    "brand": "RR Kabel",
+    "category": "Wire",
+    "model": "4.0 sqmm 90m",
+    "aliases": [
+      "wire",
+      "taar",
+      "4 sqmm wire",
+      "main wire"
+    ],
+    "unit": "coil",
+    "active": true
+  },
+  {
+    "id": "mcb-havells-16a-sp",
+    "name": "MCB 16A Single Pole",
+    "brand": "Havells",
+    "category": "MCB/Fuse",
+    "model": "16A SP",
+    "aliases": [
+      "mcb",
+      "cutout",
+      "16a mcb",
+      "miniature circuit breaker"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "mcb-legit-32a-dp",
+    "name": "MCB 32A Double Pole",
+    "brand": "Legrand",
+    "category": "MCB/Fuse",
+    "model": "32A DP",
+    "aliases": [
+      "mcb",
+      "32a mcb",
+      "double pole mcb",
+      "main mcb"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "fuse-unit-16a",
+    "name": "Fuse Unit 16A with Wire",
+    "brand": "Anchor",
+    "category": "MCB/Fuse",
+    "model": "16A fuse",
+    "aliases": [
+      "fuse",
+      "fuse unit",
+      "puraani cutout"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "db-box-8way",
+    "name": "DB Box 8-Way Double Door",
+    "brand": "Havells",
+    "category": "MCB/Fuse",
+    "model": "8-way DB",
+    "aliases": [
+      "db box",
+      "distribution box",
+      "mcb box"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "bell-anchor-230v",
+    "name": "Electric Bell 230V",
+    "brand": "Anchor",
+    "category": "Switch",
+    "model": "230V bell",
+    "aliases": [
+      "bell",
+      "ghanti",
+      "door bell"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "regulator-anchor-fan",
+    "name": "Fan Regulator 5-Step",
+    "brand": "Anchor Roma",
+    "category": "Switch",
+    "model": "5-step regulator",
+    "aliases": [
+      "regulator",
+      "fan regulator",
+      "dimmer"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "holder-b22-brass",
+    "name": "Bulb Holder B22 Brass",
+    "brand": "GM Modular",
+    "category": "Bulb/LED",
+    "model": "B22 brass",
+    "aliases": [
+      "holder",
+      "bulb holder",
+      "lamp holder"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "tape-supreme-insulation",
+    "name": "Insulation Tape",
+    "brand": "Supreme",
+    "category": "Wire",
+    "model": "standard roll",
+    "aliases": [
+      "tape",
+      "insulation tape",
+      "bijli tape",
+      "kala tape"
+    ],
+    "unit": "pc",
+    "active": true
+  },
+  {
+    "id": "screwdriver-kit-6pc",
+    "name": "Screwdriver Set 6-Piece",
+    "brand": "Taparia",
+    "category": "Tools",
+    "model": "6 pc set",
+    "aliases": [
+      "screwdriver",
+      "pachkas",
+      "tool kit",
+      "patchkas set"
+    ],
+    "unit": "set",
+    "active": true
+  }
 ]

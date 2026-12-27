@@ -1,13 +1,20 @@
 import type { Bill, BillLine, Item, Settings } from './types';
 
-export function addItem(bill: Bill, item: Item): Bill {
-  const existing = bill.lines.find((l) => l.itemId === item.id && l.ratePaise === item.pricePaise);
+/**
+ * Add an item to a bill. The selling price comes from the shopkeeper's speech
+ * (`ratePaise` override); inventory price is only a legacy fallback, and a
+ * priceless item with no spoken rate lands at ₹0 for the shopkeeper to fill.
+ */
+export function addItem(bill: Bill, item: Item, ratePaise?: number): Bill {
+  const raw = ratePaise ?? item.pricePaise ?? 0;
+  const rate = Number.isFinite(raw) && raw > 0 ? Math.round(raw) : 0;
+  const existing = bill.lines.find((l) => l.itemId === item.id && l.ratePaise === rate);
   if (existing) {
     return { ...bill, lines: bill.lines.map((l) => (l === existing ? { ...l, qty: l.qty + 1 } : l)) };
   }
   const line: BillLine = {
     itemId: item.id, name: item.name, brand: item.brand, model: item.model, category: item.category,
-    unit: item.unit, ratePaise: item.pricePaise, qty: 1,
+    unit: item.unit, ratePaise: rate, qty: 1,
   };
   return { ...bill, lines: [...bill.lines, line] };
 }

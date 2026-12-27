@@ -5,8 +5,12 @@ export interface Item {
   category: string;
   model: string;
   aliases: string[];
-  /** Price in integer paise — never float rupees. */
-  pricePaise: number;
+  /**
+   * Legacy inventory price in paise — OPTIONAL. Inventory now stores names/details
+   * only; the selling price is spoken by the shopkeeper at billing time and put on
+   * the bill line. A leftover price from an older inventory is only a fallback default.
+   */
+  pricePaise?: number;
   unit: string;
   active: boolean;
   /** Opening/book stock when tracking is enabled (units). Absent = stock not tracked for this item. */

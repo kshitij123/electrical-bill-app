@@ -1,7 +1,6 @@
 import { tr, useLang } from '../i18n';
 import { useRef, useState } from 'react';
 import type { Item } from '../core/types';
-import { formatINR } from '../core/money';
 
 interface Props {
   items: Item[];
@@ -9,7 +8,8 @@ interface Props {
   onImportRaw: (raw: unknown) => number;
 }
 
-const blank = (): Item => ({ id: `item-${Date.now()}`, name: '', brand: '', category: 'Switch', model: '', aliases: [], pricePaise: 0, unit: 'pc', active: true });
+// Inventory holds names/details only — the selling price is spoken at billing time, never stored here.
+const blank = (): Item => ({ id: `item-${Date.now()}`, name: '', brand: '', category: 'Switch', model: '', aliases: [], unit: 'pc', active: true });
 
 export default function InventoryEditor({ items, onChange, onImportRaw }: Props) {
   const { lang } = useLang();
@@ -18,9 +18,11 @@ export default function InventoryEditor({ items, onChange, onImportRaw }: Props)
   const fileRef = useRef<HTMLInputElement>(null);
 
   const save = () => {
-    if (!draft.name.trim() || draft.pricePaise <= 0) { setMsg(tr(lang, "नाम और 0 से ज़्यादा कीमत ज़रूरी है।")); return; }
+    if (!draft.name.trim()) { setMsg(tr(lang, "नाम ज़रूरी है। दाम बिल पर बोलकर/लिखकर लगेगा।")); return; }
+    // Strip any legacy inventory price: price is spoken at billing time, not stored.
+    const { pricePaise: _legacyPrice, ...clean } = draft;
     const exists = items.some((i) => i.id === draft.id);
-    onChange(exists ? items.map((i) => (i.id === draft.id ? draft : i)) : [...items, draft]);
+    onChange(exists ? items.map((i) => (i.id === draft.id ? clean : i)) : [...items, clean]);
     setMsg(tr(lang, `"${draft.name}" सेव हो गया।`));
     setDraft(blank());
   };
@@ -32,8 +34,8 @@ export default function InventoryEditor({ items, onChange, onImportRaw }: Props)
 
   const exportCsv = () => {
     const esc = (s: string) => `"${s.replace(/"/g, '""')}"`;
-    const rows = [['id', 'name', 'brand', 'category', 'model', 'aliases', 'priceRupees', 'unit', 'active'],
-      ...items.map((i) => [i.id, i.name, i.brand, i.category, i.model, i.aliases.join('|'), String(i.pricePaise / 100), i.unit, String(i.active)].map(esc).join(','))];
+    const rows = [['id', 'name', 'brand', 'category', 'model', 'aliases', 'unit', 'active'],
+      ...items.map((i) => [i.id, i.name, i.brand, i.category, i.model, i.aliases.join('|'), i.unit, String(i.active)].map(esc).join(','))];
     const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'inventory.csv'; a.click(); URL.revokeObjectURL(a.href);
   };
@@ -64,10 +66,7 @@ export default function InventoryEditor({ items, onChange, onImportRaw }: Props)
           {field(tr(lang, "अन्य नाम (कॉमा से अलग)"), (
             <input value={draft.aliases.join(', ')} onChange={(e) => setDraft({ ...draft, aliases: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} />
           ))}
-          {field(tr(lang, "कीमत ₹ *"), (
-            <input type="number" min={0} step="0.01" value={draft.pricePaise / 100}
-              onChange={(e) => setDraft({ ...draft, pricePaise: Math.round(parseFloat(e.target.value || '0') * 100) })} />
-          ))}
+          <p className="empty">{tr(lang, "दाम यहाँ नहीं भरें — बिल बनाते समय दाम बोलिए या लिखिए, वही लगेगा।")}</p>
           {field(tr(lang, "इकाई"), <input value={draft.unit} onChange={(e) => setDraft({ ...draft, unit: e.target.value })} />)}
           {field(tr(lang, "शुरुआती स्टॉक (खाली = स्टॉक ट्रैक नहीं)"), (
             <input type="number" step={1} value={draft.openingStockQty ?? ''}
@@ -96,7 +95,7 @@ export default function InventoryEditor({ items, onChange, onImportRaw }: Props)
       <ul className="inv-list">
         {items.map((i) => (
           <li key={i.id} className={i.active ? '' : 'inactive'}>
-            <span><strong>{i.brand} {i.name}</strong> · {i.category} · {formatINR(i.pricePaise)}{typeof i.openingStockQty === 'number' ? tr(lang, ` · शुरुआती स्टॉक ${i.openingStockQty}`) : ''}{i.active ? '' : tr(lang, " · निष्क्रिय")}</span>
+            <span><strong>{i.brand} {i.name}</strong> · {i.category}{typeof i.openingStockQty === 'number' ? tr(lang, ` · शुरुआती स्टॉक ${i.openingStockQty}`) : ''}{i.active ? '' : tr(lang, " · निष्क्रिय")}</span>
             <span>
               <button type="button" onClick={() => setDraft(i)}>{tr(lang, "बदलें")}</button>
               <button type="button" onClick={() => onChange(items.map((x) => (x.id === i.id ? { ...x, active: !x.active } : x)))}>

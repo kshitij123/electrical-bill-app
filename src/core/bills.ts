@@ -84,6 +84,10 @@ export function cloneForPakka(kaccha: Bill): Bill {
     sellerName: kaccha.sellerName,
     customerName: kaccha.customerName ?? '',
     customerPhone: kaccha.customerPhone ?? '',
+    // Carry the khata identity across: resolving again from free-text
+    // name/phone at पक्का save could create a duplicate master when the
+    // snapshot spelling differs from the master name.
+    customerId: kaccha.customerId,
     kind: 'pakka',
     sourceBillId: kaccha.id,
     sourceBillNumber: kaccha.number,

@@ -70,18 +70,29 @@ export function customerFromBill(b: Bill): Customer | null {
 /** Derive a customer master from saved history (migration). Dedupes by phone, else normalized name. */
 export function deriveCustomers(bills: Bill[]): Customer[] {
   const byKey = new Map<string, Customer>();
+  // Keys whose master id already came from a bill: the FIRST bill-provided id
+  // wins. Flipping to each later bill's id orphaned earlier bills (their
+  // customerId no longer matched the master), hiding them from khata.
+  const billIdKeys = new Set<string>();
   for (const b of bills) {
     const c = customerFromBill(b);
     if (!c) continue;
     const key = c.phone ? `p:${c.phone}` : `n:${normalizeName(c.name)}`;
     const existing = byKey.get(key);
-    if (!existing) { byKey.set(key, c); continue; }
+    if (!existing) {
+      byKey.set(key, c);
+      if (b.customerId) billIdKeys.add(key);
+      continue;
+    }
     if (c.name && normalizeName(c.name) !== normalizeName(existing.name) && !existing.aliases.some((a) => normalizeName(a) === normalizeName(c.name))) {
       existing.aliases = [...existing.aliases, c.name];
     }
     if (!existing.phone && c.phone) existing.phone = c.phone;
-    // Prefer the customerId already carried by bills, so links stay stable.
-    if (b.customerId && existing.id !== b.customerId) existing.id = b.customerId;
+    // Adopt a bill-provided id only until one is adopted — then it stays stable.
+    if (b.customerId && !billIdKeys.has(key)) {
+      existing.id = b.customerId;
+      billIdKeys.add(key);
+    }
   }
   return [...byKey.values()];
 }
@@ -179,12 +190,29 @@ export function pruneEmptySuppliers(suppliers: Supplier[], purchases: Purchase[]
   return suppliers.filter((s) => !isEmptySupplier(s, purchases, payments));
 }
 
-/** Does this bill belong to this customer? Id link wins; falls back to phone, then normalized name/alias. */
+/**
+ * Does this bill belong to this customer? Any strong signal counts: id link,
+ * matching phone, or matching name/alias. A stale/duplicate `customerId` on
+ * the bill (e.g. from before a master merge/dedupe) must NOT hide the bill
+ * from the real customer when phone or name still match — that made saved
+ * पक्का bills invisible in khata. The one guard: a name match never merges
+ * when both phones are present and DIFFERENT (same name, other person).
+ */
 export function billBelongsToCustomer(b: Bill, customer: Customer): boolean {
-  if (b.customerId) return b.customerId === customer.id;
+  if (b.customerId && b.customerId === customer.id) return true;
   const bp = normalizePhone(b.customerPhone);
-  if (bp && customer.phone && bp === normalizePhone(customer.phone)) return true;
+  const cp = normalizePhone(customer.phone);
   const bn = normalizeName(b.customerName ?? '');
+  const nameAgrees = !bn
+    || bn === normalizeName(customer.name)
+    || customer.aliases.some((a) => normalizeName(a) === bn)
+    || nameMatchScore(b.customerName ?? '', customer.name) >= 60
+    || customer.aliases.some((a) => nameMatchScore(b.customerName ?? '', a) >= 60);
+  // Phone match counts only when the name does not contradict it — a bill
+  // carrying another customer's id AND name must not double-count here just
+  // because a phone field was copied from a previous bill.
+  if (bp && cp && bp === cp && nameAgrees) return true;
   if (!bn) return false;
+  if (bp && cp && bp !== cp) return false; // phones conflict — name match alone is not enough
   return bn === normalizeName(customer.name) || customer.aliases.some((a) => normalizeName(a) === bn);
 }

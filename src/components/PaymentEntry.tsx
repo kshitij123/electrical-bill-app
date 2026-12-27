@@ -1,7 +1,10 @@
 import { tr, useLang } from '../i18n';
 import { useMemo, useState } from 'react';
 import { formatINR } from '../core/money';
-import type { Bill, Customer, PaymentMethod } from '../core/types';
+import { billBelongsToCustomer } from '../core/customers';
+import { billAmountPaise } from '../core/ledger';
+import { isPakka } from '../core/types';
+import type { Bill, Customer, PaymentMethod, Settings } from '../core/types';
 
 export interface PaymentDraft {
   customerId: string;
@@ -18,6 +21,8 @@ interface Props {
   bills?: Bill[];
   /** Current due per customer id (for the advance hint); optional. */
   dueByCustomerId?: Record<string, number>;
+  /** Settings for snapshot-aware bill amounts in the link dropdown; optional. */
+  settings?: Settings;
   initial?: Partial<PaymentDraft>;
   onSave: (draft: PaymentDraft) => void;
   onClose?: () => void;
@@ -26,7 +31,7 @@ interface Props {
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
-export default function PaymentEntry({ customers, bills = [], dueByCustomerId, initial, onSave, onClose, notify }: Props) {
+export default function PaymentEntry({ customers, bills = [], dueByCustomerId, settings, initial, onSave, onClose, notify }: Props) {
   const { lang } = useLang();
   const [customerId, setCustomerId] = useState(initial?.customerId ?? customers[0]?.id ?? '');
   const [search, setSearch] = useState('');
@@ -42,10 +47,15 @@ export default function PaymentEntry({ customers, bills = [], dueByCustomerId, i
     return customers.filter((c) => c.name.toLowerCase().includes(q) || c.aliases.some((a) => a.toLowerCase().includes(q)) || c.phone.includes(q));
   }, [customers, search]);
 
+  const customer = customers.find((c) => c.id === customerId);
   const customerBills = useMemo(
-    () => bills.filter((b) => b.kind !== 'kaccha' && b.customerId === customerId).sort((x, y) => x.number - y.number),
-    [bills, customerId],
+    // Same belonging rule as the ledger (id OR phone OR name/alias) — a strict
+    // customerId filter hid bills whose snapshot linked to a duplicate master.
+    () => (customer ? bills.filter((b) => isPakka(b) && billBelongsToCustomer(b, customer)) : []).sort((x, y) => x.number - y.number),
+    [bills, customer],
   );
+  const billAmount = (b: Bill): number =>
+    settings ? billAmountPaise(b, settings) : Math.max(0, b.totalPaise ?? b.lines.reduce((s, l) => s + l.ratePaise * l.qty, 0) - (b.discountPaise || 0));
 
   const amountPaise = Math.round((parseFloat(amount || '0') || 0) * 100);
   const due = customerId ? (dueByCustomerId?.[customerId] ?? 0) : 0;
@@ -80,7 +90,7 @@ export default function PaymentEntry({ customers, bills = [], dueByCustomerId, i
           <select value={billId} onChange={(e) => setBillId(e.target.value)} aria-label={tr(lang, "किसी बिल से जोड़ें (ज़रूरी नहीं)")}>
             <option value="">{tr(lang, "— अपने-आप सबसे पुराने बिल में —")}</option>
             {customerBills.map((b) => (
-              <option key={b.id} value={b.id}>{tr(lang, "बिल #")}{b.number} — {formatINR(b.totalPaise ?? 0)}</option>
+              <option key={b.id} value={b.id}>{tr(lang, "बिल #")}{b.number} — {formatINR(billAmount(b))}</option>
             ))}
           </select>
         </label>

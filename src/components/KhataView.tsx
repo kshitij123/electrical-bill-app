@@ -84,8 +84,9 @@ export default function KhataView({ entryCustomerId, bills, payments, customers,
   const activeLedgers = ledgers.filter((l) => !isGhostLedger(l));
   const ghostIds = ledgers.filter(isGhostLedger).map((l) => l.customer.id);
   const ghostSupplierIds = supplierLedgers.filter((l) => l.totalBoughtPaise === 0 && l.totalPaidPaise === 0).map((l) => l.supplier.id);
+  const queryDigits = query.replace(/\D/g, '');
   const visible = activeLedgers
-    .filter((l) => !query.trim() || l.customer.name.toLowerCase().includes(query.trim().toLowerCase()) || l.customer.phone.includes(query.trim()))
+    .filter((l) => !query.trim() || l.customer.name.toLowerCase().includes(query.trim().toLowerCase()) || l.customer.aliases.some((a) => a.toLowerCase().includes(query.trim().toLowerCase())) || (queryDigits.length >= 3 && l.customer.phone.replace(/\D/g, '').includes(queryDigits)))
     .sort((a, b) => (b.duePaise - a.duePaise) || a.customer.name.localeCompare(b.customer.name));
   const selected = ledgers.find((l) => l.customer.id === selectedId) ?? null;
   const totalDue = ledgers.reduce((s, l) => s + l.duePaise, 0);
@@ -139,7 +140,7 @@ export default function KhataView({ entryCustomerId, bills, payments, customers,
         </p>
       )}
       {showEntry && (
-        <PaymentEntry customers={customers} bills={bills} dueByCustomerId={dueByCustomerId} initial={entryFor ? { customerId: entryFor } : undefined} notify={notify}
+        <PaymentEntry customers={customers} bills={bills} dueByCustomerId={dueByCustomerId} settings={settings} initial={entryFor ? { customerId: entryFor } : undefined} notify={notify}
           onSave={(d) => { onSavePayment(d); setShowEntry(false); }}
           onClose={() => setShowEntry(false)} />
       )}

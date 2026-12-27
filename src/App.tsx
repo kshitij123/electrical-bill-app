@@ -12,7 +12,7 @@ import {
   type LedgerBackup,
 } from './data/storage';
 import { deriveCustomers, findOrCreateCustomer, mergeCustomers as mergeCustomerRecords, pruneEmptyCustomers, pruneEmptySuppliers } from './core/customers';
-import { computeLedger, shopTotals } from './core/ledger';
+import { billAmountPaise, computeLedger, shopTotals } from './core/ledger';
 import KhataView from './components/KhataView';
 import ChatPanel from './components/ChatPanel';
 import type { PaymentDraft } from './components/PaymentEntry';
@@ -166,8 +166,9 @@ function AppInner() {
       id: source.id ?? newBillId({ ...source, kind }, settings.billPrefix),
       kind,
       sellerName: settings.sellerName?.trim() || DEFAULT_SELLER_NAME,
-      customerName: source.customerName?.trim() ?? '',
-      customerPhone: source.customerPhone?.trim() ?? '',
+      // Resolved from the MERGED bill (patch may carry party/lines edits).
+      customerName: (patch?.customerName ?? source.customerName)?.trim() ?? '',
+      customerPhone: (patch?.customerPhone ?? source.customerPhone)?.trim() ?? '',
       customerId: resolvedCustomerId,
       totalPaise: saveTotals.totalPaise,
       taxablePaise: saveTotals.taxablePaise,
@@ -175,7 +176,7 @@ function AppInner() {
       dueDateISO: new Date(Date.now() + Math.max(0, creditDays) * 86400000).toISOString(),
       savedAt: source.savedAt ?? new Date().toISOString(),
       status: printing ? 'printed' : 'saved',
-      lines: source.lines.map((l) => ({ ...l })),
+      lines: (patch?.lines ?? source.lines).map((l) => ({ ...l })),
     };
     let next = upsertBillInto(history, snapshot);
     if (kind === 'pakka' && firstSave && snapshot.sourceBillId) next = markKacchaCompleted(next, snapshot);
@@ -821,7 +822,9 @@ function AppInner() {
               : filteredBills.length === 0 ? <p className="empty">{tr(lang, "इस खोज से कोई बिल नहीं मिला।")}</p> : (
               <ul className="inv-list">
                 {filteredBills.map((b) => {
-                  const t = billTotals(b, settings);
+                  // Saved snapshot amount (same number khata uses) — NOT a recompute
+                  // with today's tax settings, which made this list disagree with Due.
+                  const amountPaise = billAmountPaise(b, settings);
                   const linkedPakka = isKaccha(b) ? findPakkaFor(history, b) : null;
                   return (
                     <li key={b.id ?? `${b.number}-${b.createdAt}`}>
@@ -832,7 +835,8 @@ function AppInner() {
                         </span>{' '}
                         · {new Date(b.savedAt || b.createdAt).toLocaleString('en-IN')}
                         {b.customerName ? <> {tr(lang, "· ग्राहक:")}<strong>{b.customerName}</strong></> : null}
-                        {' '}{tr(lang, "· विक्रेता:")} {b.sellerName || DEFAULT_SELLER_NAME} · {b.lines.length} {tr(lang, "सामान ·")}{formatINR(t.totalPaise)}
+                        {' '}{tr(lang, "· विक्रेता:")} {b.sellerName || DEFAULT_SELLER_NAME} · {b.lines.length} {tr(lang, "सामान ·")}{formatINR(amountPaise)}
+                        {linkedPakka ? <> · <em>{tr(lang, "खाते में पक्का")} {formatINR(billAmountPaise(linkedPakka, settings))}</em></> : null}
                         {' '}· <em>{b.status === 'printed' ? tr(lang, "प्रिंट किया") : tr(lang, "सेव किया")}</em>
                         {b.id && (remainingByBillId.get(b.id) ?? 0) > 0 ? <> · <strong className="due-red">{tr(lang, "बाकी")}{formatINR(remainingByBillId.get(b.id) as number)}</strong></> : null}
                         {isKaccha(b) && b.warehouseState === 'completed' && b.pakkaBillId ? tr(lang, " · पक्का तैयार ✓") : ''}

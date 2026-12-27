@@ -1,0 +1,39 @@
+/* 80mm thermal receipt: preview width ~72mm printable (80mm paper minus margins) */
+.receipt {
+  width: 72mm;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #fff;
+  color: #000;
+  font-family: 'Courier New', ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 4px 2px;
+}
+.receipt hr { border: none; border-top: 1px dashed #000; margin: 6px 0; }
+.r-center { text-align: center; }
+.r-shop { font-size: 16px; font-weight: 700; }
+.r-row { display: flex; justify-content: space-between; gap: 8px; }
+.r-label { font-weight: 700; }
+.r-detail { color: #222; }
+.r-item { margin: 4px 0; }
+.r-total { font-weight: 800; font-size: 14px; }
+.r-words { font-size: 11px; margin-top: 2px; }
+.r-kind { font-weight: 800; font-size: 14px; margin-top: 2px; }
+
+/* गोदाम पर्ची (picking slip): bigger type, wide blank मिला box per line for the servant's pen */
+.receipt-picking { font-size: 14px; line-height: 1.5; }
+.receipt-picking .r-item { margin: 8px 0; }
+.receipt-picking .r-detail { font-size: 15px; font-weight: 700; color: #000; }
+.r-found-row { display: flex; align-items: flex-end; gap: 8px; margin: 4px 0 8px 12px; font-weight: 700; }
+.r-found-box { flex: 1; min-width: 90px; height: 26px; border: 1.5px solid #000; border-radius: 3px; }
+
+.print-area { display: none; }
+
+@media print {
+  @page { size: 80mm auto; margin: 0; }
+  body { background: #fff; }
+  .app-screen { display: none !important; }
+  .print-area { display: block !important; }
+  .receipt { width: 80mm; padding: 2mm 3mm; }
+}

@@ -1,0 +1,15 @@
+# Render Blueprint — single free web service hosting the built SPA + the Sarvam proxy API.
+# Deploy: render.com → New → Blueprint → connect this repo → set SARVAM_API_KEY env var (secret, sync:false).
+# Free plan spins down after ~15 min idle; first request after idle takes ~1 min to wake.
+services:
+  - type: web
+    name: electrical-bill-app
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: node server/proxy.mjs
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SARVAM_API_KEY
+        sync: false

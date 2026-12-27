@@ -1,0 +1,9 @@
+{
+  "name": "Electrical Bill App",
+  "short_name": "EBill",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#14532d",
+  "description": "Search electrical inventory, build a bill, print 80mm thermal receipt."
+}

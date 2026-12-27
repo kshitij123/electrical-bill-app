@@ -1,0 +1,43 @@
+/** Ready questions for the Ask AI agent — the 30+ things a shopkeeper obviously asks.
+ *  Each question is asked exactly as written (Hindi = original UI language, English via the top switcher);
+ *  the agent answers from the complete shop data handed to ChatPanel. */
+export interface AgentQuestion { id: string; group: 'sales' | 'khata' | 'stock' | 'supplier' | 'daybook'; hi: string; en: string }
+
+export const AGENT_QUESTIONS: AgentQuestion[] = [
+  { id: 'summary', group: 'sales', hi: 'आज दुकान का summary बताओ', en: "Give me today's shop summary" },
+  { id: 'sales_today', group: 'sales', hi: 'आज कितने की बिक्री हुई?', en: 'How much was sold today?' },
+  { id: 'sales_yesterday', group: 'sales', hi: 'कल कितने की बिक्री हुई?', en: 'How much was sold yesterday?' },
+  { id: 'sales_month', group: 'sales', hi: 'इस महीने कितने की बिक्री हुई?', en: 'How much was sold this month?' },
+  { id: 'sales_last_month', group: 'sales', hi: 'पिछले महीने कितने की बिक्री हुई?', en: 'How much was sold last month?' },
+  { id: 'sales_compare', group: 'sales', hi: 'इस महीने की बिक्री पिछले महीने से तुलना करो', en: 'Compare this month sales with last month' },
+  { id: 'top_items_month', group: 'sales', hi: 'इस महीने सबसे ज़्यादा क्या बिका?', en: 'What sold the most this month?' },
+  { id: 'top_items_today', group: 'sales', hi: 'आज सबसे ज़्यादा क्या बिका?', en: 'What sold the most today?' },
+  { id: 'brand_sales', group: 'sales', hi: 'इस महीने Anchor की बिक्री कितनी हुई?', en: 'How much Anchor sold this month?' },
+  { id: 'category_sales', group: 'sales', hi: 'इस महीने Switch की बिक्री कितनी हुई?', en: 'How much Switch sold this month?' },
+  { id: 'bills_today', group: 'sales', hi: 'आज कितने बिल बने?', en: 'How many bills were made today?' },
+  { id: 'last_bill', group: 'sales', hi: 'सबसे आखिरी बिल कौन सा है?', en: 'What is the latest bill?' },
+  { id: 'bill_detail', group: 'sales', hi: 'बिल 1 का detail बताओ', en: 'Show details of bill 1' },
+  { id: 'collections_today', group: 'khata', hi: 'आज कितनी वसूली हुई?', en: 'How much was collected today?' },
+  { id: 'collections_month', group: 'khata', hi: 'इस महीने कितनी वसूली हुई?', en: 'How much was collected this month?' },
+  { id: 'who_paid_today', group: 'khata', hi: 'आज किसने पेमेंट दिया?', en: 'Who paid today?' },
+  { id: 'total_outstanding', group: 'khata', hi: 'कुल बाकी उधारी कितनी है?', en: 'What is the total outstanding due?' },
+  { id: 'biggest_due', group: 'khata', hi: 'किस ग्राहक पर सबसे ज़्यादा उधारी है?', en: 'Which customer owes the most?' },
+  { id: 'ageing', group: 'khata', hi: '60 दिन से पुरानी उधारी कितनी है?', en: 'How much due is older than 60 days?' },
+  { id: 'customer_balance', group: 'khata', hi: 'Lakshman Garhwala का बाकी कितना है?', en: "What is Lakshman Garhwala's balance due?" },
+  { id: 'customer_last_payment', group: 'khata', hi: 'Lakshman Garhwala ने आखिरी पेमेंट कब दी?', en: 'When did Lakshman Garhwala last pay?' },
+  { id: 'customer_sales', group: 'khata', hi: 'इस महीने Lakshman Garhwala को कितना becha?', en: 'How much was sold to Lakshman Garhwala this month?' },
+  { id: 'clear_customers', group: 'khata', hi: 'किन ग्राहकों का खाता साफ है?', en: 'Which customers have a clear khata?' },
+  { id: 'advances', group: 'khata', hi: 'किसके पास हमारा एडवांस जमा है?', en: 'Which customers have advance with us?' },
+  { id: 'pending_kaccha', group: 'sales', hi: 'गोदाम में कौन से कच्चे बिल फँसे हैं?', en: 'Which Kaccha bills are still in the warehouse?' },
+  { id: 'pending_pakka', group: 'sales', hi: 'सर्वेंट लौट आया लेकिन पक्का bill बनना बाकी है — कौन से?', en: 'Servant returned but Pakka bill is pending — which ones?' },
+  { id: 'item_stock', group: 'stock', hi: 'Anchor Switch 16A का स्टॉक कितना है?', en: 'How much Anchor Switch 16A is in stock?' },
+  { id: 'low_stock', group: 'stock', hi: 'कम स्टॉक वाला सामान कौन सा है?', en: 'Which items are low on stock?' },
+  { id: 'out_stock', group: 'stock', hi: 'स्टॉक खत्म कौन सा सामान है?', en: 'Which items are out of stock?' },
+  { id: 'dead_stock', group: 'stock', hi: 'कभी नहीं बिका लेकिन स्टॉक में पड़ा सामान बताओ', en: 'Show dead stock that never sold' },
+  { id: 'supplier_dues', group: 'supplier', hi: 'सप्लायरों को कुल कितना देना है?', en: 'How much do we owe suppliers in total?' },
+  { id: 'purchases_month', group: 'supplier', hi: 'इस महीने कितनी खरीद हुई?', en: 'How much was purchased this month?' },
+  { id: 'expenses_today', group: 'daybook', hi: 'आज कितना खर्च / निकासी हुई?', en: 'How much expense was made today?' },
+  { id: 'day_book', group: 'daybook', hi: 'आज कैश कितना है? गल्ला बताओ', en: 'How much cash is there today? Show the day book' },
+  { id: 'gst_month', group: 'daybook', hi: 'इस महीने कितना GST जमा हुआ?', en: 'How much GST was collected this month?' },
+  { id: 'returns_month', group: 'daybook', hi: 'इस महीने कितनी वापसी हुई?', en: 'How much was returned this month?' },
+];
